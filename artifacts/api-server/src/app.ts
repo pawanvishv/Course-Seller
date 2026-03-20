@@ -1,10 +1,13 @@
 import express, { type Express, type Request, type Response } from "express";
 import cors from "cors";
-import pinoHttp from "pino-http";
+import pinoHttpImport from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
+
+// 🔥 Fix for pino-http (CommonJS compatibility)
+const pinoHttp = (pinoHttpImport as unknown as any);
 
 app.use(
   pinoHttp({
@@ -12,7 +15,7 @@ app.use(
     serializers: {
       req(req: Request) {
         return {
-          id: (req as any).id, // pino adds this
+          id: (req as any).id, // added by pino-http
           method: req.method,
           url: req.url?.split("?")[0],
         };
